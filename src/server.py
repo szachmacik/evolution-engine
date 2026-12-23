@@ -78,6 +78,8 @@ async def get_file(filename: str):
             raise HTTPException(404, "Not yet generated")
         return {"filename": filename, "content": result.data["content"],
                 "updated_at": result.data["updated_at"]}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, str(e))
 
