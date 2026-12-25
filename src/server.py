@@ -15,11 +15,13 @@ app = FastAPI(title="Holon Evolution Engine", version="2.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-ENGINE_SECRET = os.environ.get("ENGINE_SECRET", "holon-evolve-2026")
+ENGINE_SECRET = os.environ.get("ENGINE_SECRET", "")
 
 _running = False
 
 def require_auth(x_engine_secret: str = Header(None)):
+    if not ENGINE_SECRET:  # fail closed: no secret configured
+        raise HTTPException(503, "ENGINE_SECRET not set")
     if x_engine_secret != ENGINE_SECRET:
         raise HTTPException(401, "Unauthorized")
 
